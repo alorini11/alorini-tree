@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>شجرة عائلة الحميدي</title>
+  <style>
+    :root {
+      --bg-green: #184231;
+      --card-green: #255240;
+      --cream-bg: #f6f4ee;
+      --gold: #e7c27d;
+      --white: #ffffff;
+      --border-soft: #dcd7cb;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Arial, sans-serif;
+      background-color: var(--cream-bg);
+      color: #1c2b24;
+      line-height: 1.6;
+    }
+
+    .hero {
+      background-color: var(--bg-green);
+      color: var(--white);
+      padding: 24px 16px 32px;
+      border-bottom-left-radius: 24px;
+      border-bottom-right-radius: 24px;
+    }
+
+    .container { max-width: 720px; margin: 0 auto; }
+
+    .last-update {
+      text-align: left;
+      font-size: 0.78rem;
+      color: #a9c5b8;
+      margin-bottom: 10px;
+    }
+
+    .title {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 2.3rem;
+      text-align: center;
+      margin-bottom: 4px;
+      font-weight: 700;
+    }
+
+    .subtitle {
+      text-align: center;
+      font-size: 1rem;
+      color: #dce9e2;
+      margin-bottom: 22px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .stat-box {
+      background-color: var(--card-green);
+      border-radius: 14px;
+      padding: 14px 10px;
+      text-align: center;
+    }
+
+    .stat-box.full-width {
+      grid-column: 1 / -1;
+      padding: 16px 10px;
+    }
+
+    .stat-num {
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: var(--gold);
+      line-height: 1.2;
+    }
+
+    .stat-label {
+      font-size: 0.85rem;
+      color: #e4efe9;
+      margin-top: 2px;
+    }
+
+    .stats-note {
+      text-align: center;
+      font-size: 0.8rem;
+      color: #b7cfc3;
+      margin-top: 10px;
+    }
+
+    .controls { padding: 20px 16px 10px; }
+
+    .search-input {
+      width: 100%;
+      padding: 14px 18px;
+      border-radius: 16px;
+      border: 1.5px solid var(--border-soft);
+      background-color: var(--white);
+      font-family: inherit;
+      font-size: 1rem;
+      outline: none;
+      margin-bottom: 12px;
+    }
+
+    .search-input:focus { border-color: var(--bg-green); }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .btn {
+      padding: 12px;
+      border-radius: 14px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1.5px solid var(--bg-green);
+    }
+
+    .btn-primary { background-color: var(--bg-green); color: var(--white); }
+    .btn-outline { background-color: var(--white); color: var(--bg-green); }
+
+    .roots-card {
+      background-color: var(--bg-green);
+      color: var(--white);
+      border-radius: 20px;
+      padding: 22px 16px;
+      margin: 14px 16px 20px;
+      text-align: center;
+    }
+
+    .roots-top {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    .person-title { font-family: Georgia, "Times New Roman", serif; font-size: 1.65rem; font-weight: 700; }
+    .person-role { font-size: 0.85rem; color: #c5dcd1; }
+    .and-sign { color: var(--gold); font-weight: 700; font-size: 1.2rem; }
+
+    .tree-section { padding: 0 16px 40px; }
+
+    .branch {
+      background-color: var(--white);
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
+      margin-bottom: 10px;
+      overflow: hidden;
+    }
+
+    .branch-header {
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .branch-header:hover { background-color: #faf9f5; }
+
+    .member-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .member-name { font-weight: 700; font-size: 1.05rem; }
+    .deceased-tag { font-size: 0.78rem; color: #7b8580; }
+
+    .badge {
+      font-size: 0.75rem;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background-color: #edf3ef;
+      color: var(--bg-green);
+      font-weight: 600;
+    }
+
+    .spouse-tag { font-size: 0.82rem; color: #6a756f; }
+
+    .toggle-icon {
+      font-weight: 800;
+      color: var(--bg-green);
+      transition: transform 0.2s;
+    }
+
+    .branch.open > .branch-header .toggle-icon { transform: rotate(180deg); }
+
+    .children-list {
+      display: none;
+      padding: 8px 18px 14px 12px;
+      border-top: 1px dashed #e5e1d8;
+      background-color: #fcfbf8;
+    }
+
+    .branch.open > .children-list { display: block; }
+    .highlight { background-color: #fff0b3; padding: 0 3px; border-radius: 4px; }
+  </style>
+</head>
+<body>
+
+  <header class="hero">
+    <div class="container">
+      <div class="last-update">آخر تحديث : 15 ديسمبر 2026</div>
+      <h1 class="title">شجرة عائلة الحميدي</h1>
+      <p class="subtitle">ذرية الجد الحميدي رحمه الله والجدة مريم</p>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-num" id="stat-children">٠</div>
+          <div class="stat-label">الأبناء</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" id="stat-grand">٠</div>
+          <div class="stat-label">الأحفاد</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" id="stat-great">٠</div>
+          <div class="stat-label">أبناء الأحفاد</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" id="stat-great2">٠</div>
+          <div class="stat-label">أحفاد الأحفاد</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" id="stat-males">٠</div>
+          <div class="stat-label">الأولاد</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" id="stat-females">٠</div>
+          <div class="stat-label">البنات</div>
+        </div>
+        <div class="stat-box full-width">
+          <div class="stat-num" id="stat-total">٢</div>
+          <div class="stat-label">المجموع مع الجد والجدة</div>
+        </div>
+      </div>
+
+      <p class="stats-note">الأعداد للذرية فقط ، دون الأزواج والزوجات</p>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="controls">
+      <input type="text" id="searchInput" class="search-input" placeholder="ابحث بالاسم..." />
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="collapseAll()">إغلاق الكل</button>
+        <button class="btn btn-outline" onclick="expandAll()">فتح الكل</button>
+      </div>
+    </section>
+
+    <section class="roots-card">
+      <div class="roots-top">
+        <div>
+          <div class="person-title">الحميدي</div>
+          <div class="person-role">الجد • رحمه الله</div>
+        </div>
+        <span class="and-sign">و</span>
+        <div>
+          <div class="person-title">مريم</div>
+          <div class="person-role">الجدة • حفظها الله</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="tree-section" id="treeContainer"></section>
+  </main>
+
+  <script>
+    // =========================================================================
+    // دليل التعديل السريع لإضافة أبناء أو أحفاد جدد مستقبلاً:
+    // 1. لإضافة ولد (ذكر): اكتبي   M("الاسم")
+    // 2. لإضافة بنت (أنثى): اكتبي  F("الاسم")
+    // 3. لإضافة متزوج مع أبناء:
+    //    M("الاسم", "اسم الزوجة", [ M("الابن 1"), F("البنت 2") ])
+    //    F("الاسم", "اسم الزوج", [ M("الابن 1"), F("البنت 2") ])
+    // 4. لإضافة (رحمه الله / رحمها الله): ضعي true كخانة رابعة:
+    //    M("الاسم", "اسم الزوجة", [ ... ], true)
+    // =========================================================================
+
+    const M = (name, spouse = "", children = [], deceased = false) => ({ name, gender: "M", spouse, children, deceased });
+    const F = (name, spouse = "", children = [], deceased = false) => ({ name, gender: "F", spouse, children, deceased });
+
+    const familyData = [
+      // 1. فرع سليمان
+      M("سليمان", "رقية الجلعود وحصة الهذلول", [
+        M("محمد"),
+        M("صالح", "", [
+          M("سليمان")
+        ]),
+        M("أحمد", "سمية العريني", [
+          F("العنود")
+        ]),
+        F("روابي", "أحمد العطيفي", [
+          M("عبد الله"),
+          F("روز")
+        ]),
+        F("ريما"),
+        F("رغد", "جهاد العريني", [
+          F("المها"),
+          M("غيث")
+        ]),
+        F("وعد", "منصور العرزون"),
+        M("راكان"),
+        F("منى"),
+        M("مشعل"),
+        M("ياسر"),
+        F("بارعة"),
+        F("ريماس"),
+        M("عبد الله")
+      ], true),
+
+      // 2. فرع فاطمة
+      F("فاطمة", "محمد العريني", [
+        F("أسماء", "محمد العريني", [
+          M("سليمان"),
+          F("نورة", "حمد النوشان"),
+          M("عبد الله"),
+          F("في"),
+          F("لين"),
+          F("بانا")
+        ]),
+        F("وفاء", "علي النجيدي", [
+          F("رند"),
+          F("أديم"),
+          M("عبد العزيز"),
+          M("رسن")
+        ]),
+        M("صالح", "ندى الوابل", [
+          F("غزل"),
+          M("محمد"),
+          M("عبد الله"),
+          M("سعود")
+        ]),
+        M("سليمان", "ندى النجيدي", [
+          M("محمد"),
+          F("جوان"),
+          F("جمان"),
+          F("بيسان")
+        ]),
+        F("سارة", "راقي الراجي", [
+          F("لانا"),
+          F("لبنى"),
+          M("عبد الله"),
+          F("درر"),
+          F("ألمى")
+        ]),
+        F("نوف", "عبد العزيز الزغيبي", [
+          F("ود"),
+          M("محمد"),
+          M("تركي")
+        ])
+      ]),
+
+      // 3. فرع صالح
+      M("صالح", "فاطمة العريني", [
+        M("محمد", "شذى السباح", [
+          M("عزام"),
+          M("فهد")
+        ]),
+        M("عبد الله"),
+        F("أسيل", "عبد المجيد الباهلي", [
+          F("مهرة")
+        ]),
+        F("مريم"),
+        M("رائد"),
+        F("نورة")
+      ]),
+
+      // 4. فرع نورة
+      F("نورة", "علي الوهيبي", [
+        F("رنا", "محمد الثنيان", [
+          M("طلال"),
+          M("فراس"),
+          M("يزن"),
+          M("سلطان")
+        ]),
+        F("رشا", "إبراهيم الطريف", [
+          F("يارا"),
+          F("خزامى"),
+          F("مناهل")
+        ], true),
+        F("ربى", "عادل الصبي", [
+          F("كادي"),
+          F("صبا"),
+          F("نورة"),
+          F("ريما")
+        ]),
+        F("مناهل"),
+        M("محمد", "أمل الزيد", [
+          M("علي"),
+          M("عبد الله")
+        ]),
+        M("مساعد", "فاطمة العبد القادر", [
+          F("نورة")
+        ]),
+        F("ميعاد", "مشاري الشامخ", [
+          F("نورة")
+        ]),
+        M("منيع")
+      ]),
+
+      // 5. فرع عبد الله
+      M("عبد الله", "مها العريني", [
+        M("محمد"),
+        F("مريم"),
+        F("دنا", "عبد الكريم العودة", [
+          M("مشعل")
+        ]),
+        M("عبد العزيز"),
+        M("خالد")
+      ]),
+
+      // 6. فرع منيرة
+      F("منيرة", "عبد الرحمن العريني", [
+        F("وضحى", "سليمان المانع", [
+          M("عبد الله"),
+          F("حصة"),
+          F("لولو")
+        ]),
+        M("علي"),
+        F("رفيف"),
+        F("فجر")
+      ]),
+
+      // 7. فرع علي
+      M("علي", "هدى العريني", [
+        M("محمد"),
+        F("مريم"),
+        M("عبد الله"),
+        M("صقر"),
+        M("فيصل")
+      ]),
+
+      // 8. فرع سهى
+      F("سهى", "إبراهيم الكريشان", [
+        M("سليمان"),
+        F("يارا"),
+        M("مشاري")
+      ]),
+
+      // 9. فرع حصة
+      F("حصة", "خالد الخشيبان", [
+        F("راما"),
+        M("علي"),
+        M("نواف", "", [], true),
+        F("همس")
+      ]),
+
+      // 10. فرع وليد
+      M("وليد", "هدى العتيبي", [
+        M("محمد"),
+        F("توليب")
+      ])
+    ];
+
+    function toArabicDigits(num) {
+      return num.toString().replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[d]);
+    }
+
+    function calculateStats(nodes) {
+      let stats = { gen1: 0, gen2: 0, gen3: 0, gen4: 0, males: 0, females: 0 };
+
+      function traverse(list, level) {
+        for (const person of list) {
+          if (level === 1) stats.gen1++;
+          else if (level === 2) stats.gen2++;
+          else if (level === 3) stats.gen3++;
+          else if (level >= 4) stats.gen4++;
+
+          if (person.gender === "M") stats.males++;
+          else if (person.gender === "F") stats.females++;
+
+          if (person.children && person.children.length > 0) {
+            traverse(person.children, level + 1);
+          }
+        }
+      }
+
+      traverse(nodes, 1);
+      const totalWithRoots = stats.gen1 + stats.gen2 + stats.gen3 + stats.gen4 + 2;
+
+      document.getElementById("stat-children").textContent = toArabicDigits(stats.gen1);
+      document.getElementById("stat-grand").textContent = toArabicDigits(stats.gen2);
+      document.getElementById("stat-great").textContent = toArabicDigits(stats.gen3);
+      document.getElementById("stat-great2").textContent = toArabicDigits(stats.gen4);
+      document.getElementById("stat-males").textContent = toArabicDigits(stats.males);
+      document.getElementById("stat-females").textContent = toArabicDigits(stats.females);
+      document.getElementById("stat-total").textContent = toArabicDigits(totalWithRoots);
+    }
+
+    function renderTree(nodes) {
+      const container = document.getElementById("treeContainer");
+      container.innerHTML = "";
+      nodes.forEach(person => {
+        container.appendChild(createBranchElement(person));
+      });
+    }
+
+    function createBranchElement(person) {
+      const hasChildren = person.children && person.children.length > 0;
+      const div = document.createElement("div");
+      div.className = "branch";
+      div.dataset.name = person.name;
+
+      const header = document.createElement("div");
+      header.className = "branch-header";
+
+      const info = document.createElement("div");
+      info.className = "member-info";
+
+      const nameSpan = document.createElement("span");
+      nameSpan.className = "member-name";
+      nameSpan.textContent = person.name;
+      info.appendChild(nameSpan);
+
+      if (person.deceased) {
+        const decSpan = document.createElement("span");
+        decSpan.className = "deceased-tag";
+        decSpan.textContent = person.gender === "F" ? "(رحمها الله)" : "(رحمه الله)";
+        info.appendChild(decSpan);
+      }
+
+      if (hasChildren) {
+        const countBadge = document.createElement("span");
+        countBadge.className = "badge";
+        countBadge.textContent = `${toArabicDigits(person.children.length)} أبناء`;
+        info.appendChild(countBadge);
+      }
+
+      if (person.spouse) {
+        const spouseSpan = document.createElement("span");
+        spouseSpan.className = "spouse-tag";
+        const label = person.gender === "F" ? "الزوج" : "الزوجة";
+        spouseSpan.textContent = `(${label}: ${person.spouse})`;
+        info.appendChild(spouseSpan);
+      }
+
+      header.appendChild(info);
+
+      if (hasChildren) {
+        const icon = document.createElement("span");
+        icon.className = "toggle-icon";
+        icon.textContent = "▼";
+        header.appendChild(icon);
+
+        header.onclick = () => div.classList.toggle("open");
+      }
+
+      div.appendChild(header);
+
+      if (hasChildren) {
+        const childrenContainer = document.createElement("div");
+        childrenContainer.className = "children-list";
+        person.children.forEach(child => {
+          childrenContainer.appendChild(createBranchElement(child));
+        });
+        div.appendChild(childrenContainer);
+      }
+
+      return div;
+    }
+
+    function expandAll() {
+      document.querySelectorAll(".branch").forEach(b => b.classList.add("open"));
+    }
+
+    function collapseAll() {
+      document.querySelectorAll(".branch").forEach(b => b.classList.remove("open"));
+    }
+
+    document.getElementById("searchInput").addEventListener("input", function (e) {
+      const query = e.target.value.trim();
+      const allBranches = document.querySelectorAll(".branch");
+
+      allBranches.forEach(branch => {
+        const nameEl = branch.querySelector(":scope > .branch-header .member-name");
+        nameEl.textContent = branch.dataset.name;
+        branch.classList.remove("open");
+        branch.style.display = "block";
+      });
+
+      if (!query) return;
+
+      allBranches.forEach(branch => {
+        if (branch.textContent.includes(query)) {
+          branch.style.display = "block";
+          branch.classList.add("open");
+          const nameEl = branch.querySelector(":scope > .branch-header .member-name");
+          if (branch.dataset.name.includes(query)) {
+            nameEl.innerHTML = branch.dataset.name.replace(
+              query,
+              `<span class="highlight">${query}</span>`
+            );
+          }
+        } else {
+          branch.style.display = "none";
+        }
+      });
+    });
+
+    calculateStats(familyData);
+    renderTree(familyData);
+  </script>
+</body>
+</html>
